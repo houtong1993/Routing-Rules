@@ -11,7 +11,7 @@
 - 每项服务在 services/服务名/sources.yaml 配置来源。enabled 为 false 时不请求。urls 按顺序尝试，首个完整通过校验的地址生效。不同来源取并集，仅删除完全相同的规则。
 - groups/组名/members.yaml 列出服务目录名。不要直接修改输出文件。
 - 支持逐行规则、同样语法的 conf 和 YAML payload。保留 DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、IP-CIDR、IP-CIDR6、IP-ASN、PROCESS-NAME 和 USER-AGENT。下游仅提取所需类型，直接用于其他客户端前请确认类型兼容性。
-- 每天北京时间 04:00 计划运行，也可在 Actions 手动运行。来源全部地址失败时，该服务及关联组不写入，其他成功结果照常提交，任务标为失败。UPDATED 仅随规则变更。文件无变化不提交。
+- 每周一北京时间 04:00 计划运行，也可在 Actions 手动运行。来源全部地址失败时，该服务及关联组不写入，其他成功结果照常提交，任务标为失败。UPDATED 仅随规则变更。文件无变化不提交。
 
 使用 Python 3.12 或更高版本，在仓库根目录执行：
 
