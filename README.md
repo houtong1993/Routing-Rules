@@ -2,9 +2,21 @@
 
 [Alibaba 订阅](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/services/Alibaba/Alibaba.yaml) · [更新记录](https://github.com/houtong1993/Routing-Rules/actions/workflows/update.yml)
 
-共 36 个[独立服务](services)，按 [OpenAI](groups/OpenAI)、[Global_HK](groups/Global_HK)、[Global_NoHK](groups/Global_NoHK)、[Global](groups/Global)、[China](groups/China) 汇总。SH 脚本订阅独立服务，继续负责域名、IP 提取和 SRS 编译。各组之间可能存在重复规则，分流顺序由下游决定。
+共 36 个[独立服务](services)，按 [OpenAI](groups/OpenAI)、[Global_HK](groups/Global_HK)、[Global_NoHK](groups/Global_NoHK)、[Global](groups/Global)、[China](groups/China) 汇总。GitHub Actions 读取当前分组 YAML，用 sing-box 1.14.9 编译域名规则。各组之间可能存在重复规则，分流顺序由下游决定。
 
 订阅路径为 `https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/services/<服务名>/<服务名>.yaml`。名称区分大小写。
+
+## sing-box 二进制订阅
+
+每周与 YAML 同步更新。五组域名规则全部通过校验后一起发布。广告规则从 scripts/ads.sh 中的独立来源生成，降级或失败时保留上一版广告文件。分组 YAML 更新失败时沿用该组上一次成功的内容。工作流不连接路由器。
+
+- [OpenAI_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/OpenAI_domains.srs)
+- [Global_HK_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/Global_HK_domains.srs)
+- [Global_NoHK_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/Global_NoHK_domains.srs)
+- [Global_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/Global_domains.srs)
+- [China_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/China_domains.srs)
+- [Ad_domains.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/Ad_domains.srs)
+- [Ad_ips.srs](https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs/Ad_ips.srs)
 
 ## 维护
 

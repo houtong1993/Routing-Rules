@@ -1,5 +1,8 @@
 name: Update rules
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/*.sh']
   schedule:
     - cron: '0 20 * * 0'
   workflow_dispatch:
@@ -19,16 +22,37 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests
+      - name: Install verified sing-box 1.14.9
+        run: |
+          cd "$RUNNER_TEMP"
+          pkg=sing-box-1.14.9-linux-amd64
+          curl -fsSL --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/$pkg.tar.gz" -o compiler.tar.gz
+          echo '24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33  compiler.tar.gz' | sha256sum -c -
+          tar -xzf compiler.tar.gz "$pkg/sing-box"
+          echo "SINGBOX=$RUNNER_TEMP/$pkg/sing-box" >> "$GITHUB_ENV"
+          echo "JQ=$(command -v jq)" >> "$GITHUB_ENV"
       - name: Build and publish successful sets
         shell: bash
         run: |
           status=0
           python scripts/build.py || status=$?
           git add -- 'services/*/*.yaml' 'groups/*/*.yaml'
+          export LC_ALL=C
+          if bash scripts/domains.sh; then
+            git add -- srs/{China,OpenAI,Global,Global_HK,Global_NoHK}_domains.srs
+          else
+            status=1
+          fi
+          if DOWNLOAD_MAX_TIME=45 bash scripts/ads.sh; then
+            git add -- srs/Ad_{domains,ips}.srs
+          else
+            echo "::error::Ad build incomplete. Keeping previous Ad files."
+            status=1
+          fi
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Update Classical rule sets'
+            git commit -m 'Update Classical and sing-box rule sets'
             git push
           fi
           exit "$status"

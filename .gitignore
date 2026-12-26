@@ -1,3 +1,5 @@
 __pycache__/
 .venv/
 *.tmp
+srs/audit/
+scripts/cross_group_conflicts.txt
