@@ -69,7 +69,18 @@ divider() {
     printf '  %s──────────────────────────────────%s\n' "$muted" "$reset"
 }
 item() {
-    printf '  %s[%s]%s  %s\n' "$accent" "$1" "$reset" "$2"
+    ink=''
+    if [ -n "$reset" ]; then
+        case "$1" in
+            1) ink=$accent ;;
+            2) ink=$good ;;
+            3) ink=$warn ;;
+            4) ink=$(printf '\033[95m') ;;
+            5) ink=$(printf '\033[94m') ;;
+            6) ink=$bad ;;
+        esac
+    fi
+    printf '  %s[%s]  %s%s\n\n' "$ink" "$1" "$2" "$reset"
 }
 while :; do
     printf '\n  %siStoreOS  /  规则管理%s\n  %s\n' "$accent" "$reset" "$device"
@@ -78,15 +89,14 @@ while :; do
     item 1 "广告 SRS              ${muted}2 个文件${reset}"
     item 2 "分流 SRS              ${muted}5 个文件${reset}"
     item 3 'GEO'
-    printf '\n  批量更新\n'
+    printf '  批量更新\n'
     item 4 "全部 SRS              ${muted}7 个文件${reset}"
     item 5 '全部 SRS + GEO'
-    printf '\n  服务管理\n'
+    printf '  服务管理\n'
     item 6 '重启 PassWall2'
-    printf '\n'
     divider
     item 0 '返回'
-    printf '\n  请选择 > '
+    printf '  请选择 > '
     IFS= read -r choice || exit 0
     case "$choice" in
         0) exit 0 ;;
