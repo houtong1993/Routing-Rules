@@ -134,18 +134,28 @@ download_rule() {
     local name expected source url rc
     name=$1; expected=$2
     source="https://github.com/$REPO/releases/download/$TAG/$name"
-    for url in "$source" "$PROXY/$source" "https://gh-proxy.com/$source"; do
+    for url in "$source" "https://gcore.jsdelivr.net/gh/$REPO@release/$name" \
+        "https://cdn.jsdelivr.net/gh/$REPO@release/$name" "$PROXY/$source" "https://gh-proxy.com/$source"; do
         log "下载 $name：$url"
         rm -f "$WORK/$name" "$WORK/$name.aria2"
         rc=0
-        timeout 180 aria2c --no-conf=true -s 8 -x 8 -k 1M \
-            --check-certificate=true --checksum="sha-256=$expected" \
-            --connect-timeout=6 --timeout=15 --max-tries=1 \
-            --lowest-speed-limit=100K --file-allocation=none \
-            --allow-overwrite=true --auto-file-renaming=false \
-            --summary-interval=0 --console-log-level=warn --download-result=hide \
-            -d "$WORK" -o "$name" "$url" || rc=$?
-
+        case "$url" in
+            https://*.jsdelivr.net/*)
+                # A CDN branch can lag the release. Only the official digest authorizes it.
+                curl -qfsSL --proto =https --connect-timeout 10 --max-time 300 \
+                    --speed-time 35 --speed-limit 1024 --max-filesize 67108864 \
+                    -o "$WORK/$name" "$url" || rc=$?
+                ;;
+            *)
+                timeout 180 aria2c --no-conf=true -s 8 -x 8 -k 1M \
+                    --check-certificate=true --checksum="sha-256=$expected" \
+                    --connect-timeout=6 --timeout=15 --max-tries=1 \
+                    --lowest-speed-limit=100K --file-allocation=none \
+                    --allow-overwrite=true --auto-file-renaming=false \
+                    --show-console-readout=false --summary-interval=0 --console-log-level=warn --download-result=hide \
+                    -d "$WORK" -o "$name" "$url" || rc=$?
+                ;;
+        esac
         if [ "$rc" = 0 ] && [ -s "$WORK/$name" ] && [ "$(hash_file "$WORK/$name")" = "$expected" ]; then
             chmod 0644 "$WORK/$name"
             return 0
