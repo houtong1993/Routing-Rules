@@ -46,6 +46,8 @@ jobs:
             echo "::error::Ad build incomplete. Keeping previous Ad files."
             status=1
           fi
+          python scripts/manifest.py
+          git add -- srs/SHA256SUMS
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

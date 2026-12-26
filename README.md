@@ -41,3 +41,5 @@ python scripts/build.py
 - [LM-Firefly/Rules](https://github.com/LM-Firefly/Rules) 的 [Alibaba.list](https://raw.githubusercontent.com/LM-Firefly/Rules/master/Domestic-Services/Alibaba.list)，未确认再分发许可，不对该部分另行授予许可。
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 的 [Alibaba_Classical.yaml](https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Alibaba/Alibaba_Classical.yaml) 作为第三个独立来源参与合并。该来源校验失败时同样保留上一版，不再单独生成对照报告。
 - 处理包括去除来源注释、合并、精确去重、排序、添加统计及转换为 Classical YAML。
+
+每次发布均按 Git 暂存区中的 7 个 SRS 文件生成 [SHA256SUMS](srs/SHA256SUMS)。下载后在文件目录执行 sha256sum -c SHA256SUMS 验证。
