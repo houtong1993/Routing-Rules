@@ -59,15 +59,43 @@ device=${device:-本机}
 case "${SSH_CONNECTION:-}" in
     *" "*" "*" "*) peer=${SSH_CONNECTION% *}; device="$device  ${peer##* }" ;;
 esac
+accent='' muted='' reset='' good='' warn='' bad=''
+if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && [ -z "${NO_COLOR:-}" ]; then
+    accent=$(printf '\033[96m'); muted=$(printf '\033[90m')
+    good=$(printf '\033[92m'); warn=$(printf '\033[93m')
+    bad=$(printf '\033[91m'); reset=$(printf '\033[0m')
+fi
+divider() {
+    printf '  %s──────────────────────────────────%s\n' "$muted" "$reset"
+}
+item() {
+    printf '  %s[%s]%s  %s\n' "$accent" "$1" "$reset" "$2"
+}
 while :; do
-    printf '\n  iStoreOS  |  规则管理  ·  %s\n\n' "$device"
-    printf '%s\n' '  1  广告 SRS     2 个文件' '  2  分流 SRS     5 个文件' '  3  GEO' \
-        '  4  全部 SRS     7 个文件' '  5  全部 SRS + GEO' '  6  重启 PassWall2' '  0  返回'
-    printf '\n请选择 > '
+    printf '\n  %siStoreOS  /  规则管理%s\n  %s\n' "$accent" "$reset" "$device"
+    divider
+    printf '\n  单项更新\n'
+    item 1 "广告 SRS              ${muted}2 个文件${reset}"
+    item 2 "分流 SRS              ${muted}5 个文件${reset}"
+    item 3 'GEO'
+    printf '\n  批量更新\n'
+    item 4 "全部 SRS              ${muted}7 个文件${reset}"
+    item 5 '全部 SRS + GEO'
+    printf '\n  服务管理\n'
+    item 6 '重启 PassWall2'
+    printf '\n'
+    divider
+    item 0 '返回'
+    printf '\n  请选择 > '
     IFS= read -r choice || exit 0
     case "$choice" in
         0) exit 0 ;;
-        [1-6]) execute "$choice" ;;
-        *) echo "请输入 0 至 6" ;;
+        [1-6])
+            if execute "$choice"; then
+                printf '\n  %s操作完成%s\n' "$good" "$reset"
+            else
+                printf '\n  %s操作未完成，请核对上方提示。%s\n' "$bad" "$reset"
+            fi ;;
+        *) printf '  %s请输入 0 至 6%s\n' "$warn" "$reset" ;;
     esac
 done
