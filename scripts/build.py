@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_network
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 import re
 import sys
@@ -57,6 +58,19 @@ def parse(text, fmt):
 def download(url):
     if not url.startswith("https://"):
         raise ValueError("HTTPS required")
+    try:
+        return read_response(url)
+    except HTTPError as error:
+        match = re.fullmatch(r"https://raw\.githubusercontent\.com/([\w.-]+/[\w.-]+)/(main|master)/([^?#]+)", url)
+        if error.code not in (502, 503, 504) or not match:
+            raise
+        repo, branch, path = match.groups()
+        mirror = f"https://cdn.jsdelivr.net/gh/{repo}@{branch}/{path}"
+        print("Raw unavailable", error.code, "trying", mirror)
+        return read_response(mirror)
+
+
+def read_response(url):
     with urlopen(url, timeout=30) as response:
         if response.status != 200 or response.headers.get_content_type() == "text/html":
             raise ValueError("unexpected response")

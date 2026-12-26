@@ -1,5 +1,6 @@
 #!/bin/bash
-# Compile the current checkout's aggregate YAML files.
+# Compile the current checkout's aggregate YAML files in deterministic order.
+export LC_ALL=C
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 PROJECT_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)" || exit 1
 WORK_DIR="${WORK_DIR:-$PROJECT_DIR}"
