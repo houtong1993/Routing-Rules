@@ -1,0 +1,9 @@
+# NAME: Threads
+# DESCRIPTION: Threads 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 1
+# TOTAL: 1
+payload:
+  - DOMAIN-SUFFIX,threads.net

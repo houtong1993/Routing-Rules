@@ -1,0 +1,14 @@
+description: OpenAI 规则
+sources:
+- name: ACL4SSR
+  enabled: true
+  urls:
+  - format: list
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/OpenAi.list
+  - format: yaml
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/OpenAi.yaml
+- name: blackmatrix7
+  enabled: true
+  urls:
+  - format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml

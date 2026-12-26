@@ -1,0 +1,18 @@
+# NAME: GaoDe
+# DESCRIPTION: GaoDe 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - LM-Firefly
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 9
+# TOTAL: 9
+payload:
+  - DOMAIN-SUFFIX,a-map.cn
+  - DOMAIN-SUFFIX,a-map.co
+  - DOMAIN-SUFFIX,a-map.link
+  - DOMAIN-SUFFIX,a-map.vip
+  - DOMAIN-SUFFIX,amap.com
+  - DOMAIN-SUFFIX,amapauto.com
+  - DOMAIN-SUFFIX,anav.com
+  - DOMAIN-SUFFIX,autonavi.com
+  - DOMAIN-SUFFIX,gaode.com

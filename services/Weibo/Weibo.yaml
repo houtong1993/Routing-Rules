@@ -1,0 +1,13 @@
+# NAME: Weibo
+# DESCRIPTION: Weibo 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 3
+# DOMAIN-KEYWORD: 1
+# TOTAL: 4
+payload:
+  - DOMAIN-SUFFIX,weibo.cn
+  - DOMAIN-SUFFIX,weibo.com
+  - DOMAIN-SUFFIX,weibocdn.com
+  - DOMAIN-KEYWORD,weibo

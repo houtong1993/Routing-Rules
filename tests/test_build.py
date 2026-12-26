@@ -61,6 +61,13 @@ sources:
         self.assertTrue(self.run_build())
         self.assertEqual(old, [p.read_bytes() for p in paths])
 
+    def test_additional_rules(self):
+        rows = ["IP-ASN,20473", "USER-AGENT,TikTok*"]
+        self.assertEqual(parse("\n".join(rows), "list"), rows)
+        for bad in ("IP-ASN,4294967296", "IP-ASN,bad", "IP-CIDR,104.244.42.0/21"):
+            with self.assertRaises(ValueError):
+                parse(bad, "list")
+
     def test_invalid(self):
         for bad in ("", "# only", "DOMAIN,", "DOMAIN,a b", "IP-CIDR,foo/9",
                     "DOMAIN,x\nbroken", "IP-CIDR6,10.0.0.0/8", "<html>"):

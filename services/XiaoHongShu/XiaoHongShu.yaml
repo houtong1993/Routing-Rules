@@ -1,0 +1,12 @@
+# NAME: XiaoHongShu
+# DESCRIPTION: XiaoHongShu 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 4
+# TOTAL: 4
+payload:
+  - DOMAIN-SUFFIX,fengkongcloud.com
+  - DOMAIN-SUFFIX,xhscdn.com
+  - DOMAIN-SUFFIX,xhscdn.net
+  - DOMAIN-SUFFIX,xiaohongshu.com

@@ -10,7 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = ("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-REGEX",
-         "IP-CIDR", "IP-CIDR6", "PROCESS-NAME")
+         "IP-CIDR", "IP-CIDR6", "IP-ASN", "PROCESS-NAME", "USER-AGENT")
 
 
 def parse(text, fmt):
@@ -34,7 +34,10 @@ def parse(text, fmt):
         kind, _, value = row.partition(",")
         if kind not in TYPES or not value or value.strip() != value:
             raise ValueError(f"invalid rule {i}")
-        if kind.startswith("IP-"):
+        if kind == "IP-ASN":
+            if not re.fullmatch(r"[0-9]{1,10}(?:,no-resolve)?", value) or not 0 < int(value.split(",")[0]) < 2**32:
+                raise ValueError(f"invalid ASN {i}")
+        elif kind.startswith("IP-"):
             net, sep, opt = value.partition(",")
             if sep + opt not in ("", ",no-resolve") or "/" not in net:
                 raise ValueError(f"invalid CIDR options {i}")

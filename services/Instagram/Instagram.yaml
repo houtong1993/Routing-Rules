@@ -1,0 +1,14 @@
+# NAME: Instagram
+# DESCRIPTION: Instagram 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - ACL4SSR
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 3
+# DOMAIN-KEYWORD: 1
+# TOTAL: 4
+payload:
+  - DOMAIN-SUFFIX,cdninstagram.com
+  - DOMAIN-SUFFIX,instagr.am
+  - DOMAIN-SUFFIX,instagram.com
+  - DOMAIN-KEYWORD,instagram

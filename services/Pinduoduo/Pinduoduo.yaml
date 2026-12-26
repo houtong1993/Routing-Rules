@@ -1,0 +1,12 @@
+# NAME: Pinduoduo
+# DESCRIPTION: Pinduoduo 规则
+# UPDATED: 2026-12-26T19:39:38+08:00
+# SOURCES:
+#   - ACL4SSR
+#   - blackmatrix7
+# DOMAIN-SUFFIX: 3
+# TOTAL: 3
+payload:
+  - DOMAIN-SUFFIX,pddpic.com
+  - DOMAIN-SUFFIX,pinduoduo.com
+  - DOMAIN-SUFFIX,yangkeduo.com

@@ -1,0 +1,7 @@
+description: Claude 规则
+sources:
+- name: blackmatrix7
+  enabled: true
+  urls:
+  - format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml
