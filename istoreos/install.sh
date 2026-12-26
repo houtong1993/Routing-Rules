@@ -19,15 +19,15 @@ trap 'exit 130' HUP INT TERM
 tar -xf - -C "$stage"
 cd "$stage"
 sha256sum -c checksums.txt
-for f in main config common update_ad update_route update_geo; do
+for f in main config common update_ad update_route update_geo geo_fetch; do
     sh -n "$f.sh"
     chmod 700 "$f.sh"
 done
 mkdir -p /root/srs
 touch .srs-manager
-if ! grep -q RULES_RESTART /root/update_rules_ensure_aria2.sh 2>/dev/null ||
-   ! grep -q RULES_TARGET_DIR /root/update_rules_ensure_aria2.sh 2>/dev/null ||
-   ! command -v aria2c >/dev/null; then echo "提示：GEO 依赖未就绪，详见 README"; fi
+if ! sh ./geo_fetch.sh --ensure-only </dev/null; then
+    echo 'GEO 依赖安装失败，稍后选择 GEO 更新时将重试。SRS 仍可使用。' >&2
+fi
 cd "$root"
 prev=''
 if [ -d "$target" ]; then

@@ -6,7 +6,7 @@ import tarfile
 
 base = Path(__file__).resolve().parent
 files = {}
-for name in ("config", "common", "main", "update_ad", "update_route", "update_geo", "install"):
+for name in ("config", "common", "main", "update_ad", "update_route", "update_geo", "geo_fetch", "install"):
     filename = name + ".sh"
     files[filename] = (base / filename).read_bytes().replace(b"\r\n", b"\n")
 files["checksums.txt"] = "".join(

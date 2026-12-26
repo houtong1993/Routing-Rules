@@ -7,11 +7,11 @@ set -e
 d=$(mktemp -d /tmp/srs-install.XXXXXX)
 cd "$d"
 curl -q -fsS --max-time 60 https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/istoreos/manager.tar -o manager.tar
-echo '8df69be4dde1de8042f661c334b52902295c07c9e14b2ffbda79b817ccbff70b  manager.tar' | sha256sum -c -
+echo 'f4a8b194320a72b527c92dedee8e8f54cf7d6d9417fd1fd0ac4cd8e76d956fed  manager.tar' | sha256sum -c -
 tar -xf manager.tar install.sh
 sh install.sh < manager.tar
 ```
 
-安装后运行 `sh /root/srs-manager/main.sh`。仅下载并校验七个 SRS，不重启服务时用 `sh /root/srs-manager/main.sh --files-only`。正常菜单在规则有变化时统一重启一次。GEO 功能另需已有的 /root/update_rules_ensure_aria2.sh（支持 RULES_RESTART 和 RULES_TARGET_DIR）及 aria2c。
+安装后运行 `sh /root/srs-manager/main.sh`。仅下载并校验七个 SRS，不重启服务时用 `sh /root/srs-manager/main.sh --files-only`。正常菜单在规则有变化时统一重启一次。内置 geo_fetch.sh，安装与更新时若缺少 aria2c，将通过设备配置的 apk 或 opkg 软件源安装 aria2。仅更新 GEO 且不重启用 `sh /root/srs-manager/main.sh --geo-only`。从 Loyalsoldier/v2ray-rules-dat 同一版本核对官方 SHA256，通过后写入 /usr/share/v2ray/geoip.dat 和 geosite.dat。
 
 脚本改动后运行 python istoreos/package.py 重建安装包，同时更新本文校验值。

@@ -29,7 +29,7 @@ execute() (
     case "$1" in 2|4|5) run_group route ;; esac
     case "$1" in 3|5) run_group geo ;; esac
     if [ "${2:-}" = --files-only ]; then
-        log "仅安装 SRS，未重启服务"
+        log "仅更新文件，未重启服务"
     elif [ "$restart" = yes ] || [ "$1" = 6 ]; then
         if "$SERVICE" restart 8>&-; then log "PassWall2 重启命令成功"
         else log "PassWall2 重启失败，检查服务日志和 $BACKUP"; failed=1; fi
@@ -37,6 +37,10 @@ execute() (
     if [ "$failed" = 1 ]; then log "部分或全部操作失败"; else log "操作完成"; fi
     exit "$failed"
 )
+if [ "$#" -eq 1 ] && [ "$1" = --geo-only ]; then
+    execute 3 --files-only
+    exit $?
+fi
 if [ "$#" -eq 1 ] && [ "$1" = --files-only ]; then
     execute 4 --files-only
     exit $?

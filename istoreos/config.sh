@@ -1,6 +1,6 @@
 SRS_DIR=/root/srs
 GEO_DIR=/usr/share/v2ray
-GEO_SCRIPT=/root/update_rules_ensure_aria2.sh
+GEO_SCRIPT="$BASE/geo_fetch.sh"
 SERVICE=/etc/init.d/passwall2
 LOG=/tmp/srs-manager.log
 LOCK=/tmp/srs-manager.lock
