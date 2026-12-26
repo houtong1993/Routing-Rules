@@ -33,7 +33,8 @@ execute() (
     elif [ "$restart" = yes ] || [ "$1" = 6 ]; then
         if "$SERVICE" restart 8>&-; then log "PassWall2 重启命令成功"
         else log "PassWall2 重启失败，检查服务日志和 $BACKUP"; failed=1; fi
-    else log "没有成功写入变化，跳过重启"; fi
+    elif [ "$failed" = 1 ]; then log "未替换规则，跳过重启"
+    else log "规则已是最新，无需重启"; fi
     if [ "$failed" = 1 ]; then log "部分或全部操作失败"; else log "操作完成"; fi
     exit "$failed"
 )
@@ -48,8 +49,18 @@ fi
 if [ "$#" -gt 0 ]; then
     case "$1" in [1-6]) execute "$1"; exit $? ;; *) exit 2 ;; esac
 fi
+device=''
+if [ -r /proc/sys/kernel/hostname ]; then
+    IFS= read -r device < /proc/sys/kernel/hostname || :
+fi
+[ -n "$device" ] || device=$(uname -n 2>/dev/null || :)
+device=${device:-本机}
+# SSH_CONNECTION contains client IP, client port, server IP and server port.
+case "${SSH_CONNECTION:-}" in
+    *" "*" "*" "*) peer=${SSH_CONNECTION% *}; device="$device  ${peer##* }" ;;
+esac
 while :; do
-    printf '\n  iStoreOS  |  规则管理  ·  %s\n\n' "$(hostname)"
+    printf '\n  iStoreOS  |  规则管理  ·  %s\n\n' "$device"
     printf '%s\n' '  1  广告 SRS     2 个文件' '  2  分流 SRS     5 个文件' '  3  GEO' \
         '  4  全部 SRS     7 个文件' '  5  全部 SRS + GEO' '  6  重启 PassWall2' '  0  返回'
     printf '\n请选择 > '
