@@ -1,0 +1,19 @@
+description: 阿里巴巴
+sources:
+  - name: ACL4SSR
+    enabled: true
+    urls:
+      - format: list
+        url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Alibaba.list
+      - format: yaml
+        url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Alibaba.yaml
+  - name: LM-Firefly
+    enabled: true
+    urls:
+      - format: list
+        url: https://raw.githubusercontent.com/LM-Firefly/Rules/master/Domestic-Services/Alibaba.list
+  - name: isagood
+    enabled: false
+    urls:
+      - format: conf
+        url: https://ruleset.isagood.day/alibaba.conf
