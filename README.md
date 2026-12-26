@@ -23,4 +23,5 @@ python scripts/build.py
 
 - [ACL4SSR/ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) 的 [Alibaba.list](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Alibaba.list) 和 [备用 YAML](https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Alibaba.yaml)，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 署名，相应改编部分沿用该许可。
 - [LM-Firefly/Rules](https://github.com/LM-Firefly/Rules) 的 [Alibaba.list](https://raw.githubusercontent.com/LM-Firefly/Rules/master/Domestic-Services/Alibaba.list)，未确认再分发许可，不对该部分另行授予许可。
-- 处理包括去除来源注释、合并、精确去重、排序、添加统计及转换为 Classical YAML。blackmatrix7 仅作为外部对照，未作为输入。
+- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 的 [Alibaba_Classical.yaml](https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Alibaba/Alibaba_Classical.yaml) 作为第三个独立来源参与合并。该来源校验失败时同样保留上一版，不再单独生成对照报告。
+- 处理包括去除来源注释、合并、精确去重、排序、添加统计及转换为 Classical YAML。
