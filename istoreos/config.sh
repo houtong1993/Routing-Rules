@@ -1,0 +1,11 @@
+SRS_DIR=/root/srs
+GEO_DIR=/usr/share/v2ray
+GEO_SCRIPT=/root/update_rules_ensure_aria2.sh
+SERVICE=/etc/init.d/passwall2
+LOG=/tmp/srs-manager.log
+LOCK=/tmp/srs-manager.lock
+BACKUP=/root/srs-manager-backup
+RAW=https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs
+MIRRORS="https://cdn.jsdelivr.net/gh/houtong1993/Routing-Rules@main/srs https://gcore.jsdelivr.net/gh/houtong1993/Routing-Rules@main/srs"
+AD="Ad_domains.srs Ad_ips.srs"
+ROUTE="China_domains.srs Global_domains.srs Global_HK_domains.srs Global_NoHK_domains.srs OpenAI_domains.srs"
