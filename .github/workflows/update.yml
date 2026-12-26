@@ -2,6 +2,7 @@ name: Update rules
 on:
   schedule:
     - cron: '0 20 * * 0'
+    - cron: '0 20 * * 1-6'
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,16 +30,21 @@ jobs:
           echo "SINGBOX=$RUNNER_TEMP/$pkg/sing-box" >> "$GITHUB_ENV"
           echo "JQ=$(command -v jq)" >> "$GITHUB_ENV"
       - name: Build and publish successful sets
+        env:
+          # UTC Sunday evening is Monday morning in Beijing.
+          BUILD_ROUTING: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * 0' }}
         shell: bash
         run: |
           status=0
-          python scripts/build.py || status=$?
-          git add -- 'services/*/*.yaml' 'groups/*/*.yaml'
           export LC_ALL=C
-          if bash scripts/domains.sh; then
-            git add -- srs/{China,OpenAI,Global,Global_HK,Global_NoHK}_domains.srs
-          else
-            status=1
+          if [[ "$BUILD_ROUTING" == "true" ]]; then
+            python scripts/build.py || status=$?
+            git add -- 'services/*/*.yaml' 'groups/*/*.yaml'
+            if bash scripts/domains.sh; then
+              git add -- srs/{China,OpenAI,Global,Global_HK,Global_NoHK}_domains.srs
+            else
+              status=1
+            fi
           fi
           if DOWNLOAD_MAX_TIME=45 bash scripts/ads.sh; then
             git add -- srs/Ad_{domains,ips}.srs
@@ -51,7 +57,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Update Classical and sing-box rule sets'
+            git commit -m 'Update rule sets'
             git push
           fi
           exit "$status"
