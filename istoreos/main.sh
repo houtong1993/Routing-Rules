@@ -59,44 +59,44 @@ device=${device:-本机}
 case "${SSH_CONNECTION:-}" in
     *" "*" "*" "*) peer=${SSH_CONNECTION% *}; device="$device  ${peer##* }" ;;
 esac
-accent='' muted='' reset='' good='' warn='' bad=''
-if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && [ -z "${NO_COLOR:-}" ]; then
-    accent=$(printf '\033[96m'); muted=$(printf '\033[90m')
-    good=$(printf '\033[92m'); warn=$(printf '\033[93m')
-    bad=$(printf '\033[91m'); reset=$(printf '\033[0m')
+accent='' reset='' good='' warn='' bad='' color=0
+if [ -t 1 ] && [ "${TERM:-}" != dumb ] && [ -z "${NO_COLOR:-}" ]; then
+    color=1
+    accent=$(printf '\033[1;36m'); good=$(printf '\033[92m')
+    warn=$(printf '\033[93m'); bad=$(printf '\033[91m'); reset=$(printf '\033[0m')
 fi
-divider() {
-    printf '  %s──────────────────────────────────%s\n' "$muted" "$reset"
-}
-item() {
-    ink=''
-    if [ -n "$reset" ]; then
-        case "$1" in
-            1) ink=$accent ;;
-            2) ink=$good ;;
-            3) ink=$warn ;;
-            4) ink=$(printf '\033[95m') ;;
-            5) ink=$(printf '\033[94m') ;;
-            6) ink=$bad ;;
+menu_line() {
+    if [ "$color" = 1 ]; then
+        shade=$1
+        case "${TERM:-}" in
+            *256color*|*truecolor*|*direct*) shade="38;5;$4" ;;
         esac
+        printf '  \033[%sm[%s]  %s\033[0m\n' "$shade" "$2" "$3"
+    else
+        printf '  [%s]  %s\n' "$2" "$3"
     fi
-    printf '  %s[%s]  %s%s\n\n' "$ink" "$1" "$2" "$reset"
+}
+divider() {
+    printf '  ─────────────────────────────────────\n'
 }
 while :; do
-    printf '\n  %siStoreOS  /  规则管理%s\n  %s\n' "$accent" "$reset" "$device"
+    printf '\n  %siStoreOS  /  SRS 与 Geo 规则管理%s\n  %s\n' "$accent" "$reset" "$device"
     divider
-    printf '\n  单项更新\n'
-    item 1 "广告 SRS              ${muted}2 个文件${reset}"
-    item 2 "分流 SRS              ${muted}5 个文件${reset}"
-    item 3 'GEO'
-    printf '  批量更新\n'
-    item 4 "全部 SRS              ${muted}7 个文件${reset}"
-    item 5 '全部 SRS + GEO'
-    printf '  服务管理\n'
-    item 6 '重启 PassWall2'
+    printf '  单项更新\n'
+    menu_line 96 1 '广告 SRS               2 个文件' 81
+    printf '\n'
+    menu_line 92 2 '分流 SRS               5 个文件' 84
+    printf '\n'
+    menu_line 93 3 'GEO' 221
+    printf '\n  批量更新\n'
+    menu_line 95 4 '全部 SRS               7 个文件' 213
+    printf '\n'
+    menu_line 94 5 '全部 SRS + GEO' 111
+    printf '\n  服务管理\n'
+    menu_line 33 6 '重启 PassWall2' 215
     divider
-    item 0 '返回'
-    printf '  请选择 > '
+    menu_line 90 0 '返回' 249
+    printf '\n  请选择 [0-6] > '
     IFS= read -r choice || exit 0
     case "$choice" in
         0) exit 0 ;;
