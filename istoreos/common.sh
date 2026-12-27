@@ -25,7 +25,7 @@ manifest() {
     ' "$work/list"
 }
 download() {
-    for base in "$RAW" $MIRRORS; do
+    for base in ${MIRRORS%% *} "$RAW" ${MIRRORS#* }; do
         log "下载 $1  $base"
         if fetch "$base/$1" "$stage/$1" 33554432 &&
             [ "$(digest "$stage/$1")" = "$2" ]; then return 0; fi

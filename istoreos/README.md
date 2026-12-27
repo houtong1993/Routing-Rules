@@ -7,7 +7,7 @@ set -e
 d=$(mktemp -d /tmp/srs-install.XXXXXX)
 cd "$d"
 curl -q -fsS --max-time 60 https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/istoreos/manager.tar -o manager.tar
-echo '0fd3bcd62a7ec2031d50aec46ae4d90d64dc5622735db43e2a68487ba8011a67  manager.tar' | sha256sum -c -
+echo '2eff34e206eac03309ecd7d63c25361295a4235c70b90735ea75bcea429095e0  manager.tar' | sha256sum -c -
 tar -xf manager.tar install.sh
 sh install.sh < manager.tar
 ```
