@@ -19,7 +19,7 @@ trap 'exit 130' HUP INT TERM
 tar -xf - -C "$stage"
 cd "$stage"
 sha256sum -c checksums.txt
-for f in main config common update_ad update_route update_geo geo_fetch; do
+for f in main config common history update_ad update_route update_geo geo_fetch; do
     sh -n "$f.sh"
     chmod 700 "$f.sh"
 done

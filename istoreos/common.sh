@@ -10,14 +10,20 @@ fetch() {
     curl -q -fsS --proto '=https' --proto-redir '=https' --connect-timeout 7 \
         --max-time 45 --max-filesize "$3" -o "$2" "$1"
 }
+github_file() {
+    repo=houtong1993/Routing-Rules
+    fetch "https://raw.githubusercontent.com/$repo/$1/$2" "$3" "$4" ||
+        curl -q -fsS --proto '=https' --connect-timeout 7 --max-time 20 --max-filesize "$4" \
+            -H 'Accept: application/vnd.github.raw+json' -o "$3" \
+            "https://api.github.com/repos/$repo/contents/$2?ref=$1"
+}
 manifest() {
-    if ! fetch "$RAW/SHA256SUMS" "$work/list" 4096; then
-        [ "$RAW" = https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/srs ] || return 1
-        log "Raw 不可用，改用 GitHub 官方 API 获取清单"
-        curl -q -fsS --proto '=https' --connect-timeout 7 --max-time 20 --max-filesize 4096 \
-            -H 'Accept: application/vnd.github.raw+json' -o "$work/list" \
-            'https://api.github.com/repos/houtong1993/Routing-Rules/contents/srs/SHA256SUMS?ref=main' || return 1
-    fi
+    case "$RAW" in
+        https://raw.githubusercontent.com/houtong1993/Routing-Rules/*/srs)
+            revision=${RAW%/srs}
+            github_file "${revision##*/}" srs/SHA256SUMS "$work/list" 4096 || return 1 ;;
+        *) fetch "$RAW/SHA256SUMS" "$work/list" 4096 || return 1 ;;
+    esac
     awk -v names="$AD $ROUTE" '
         BEGIN { n=split(names,a," "); for(i=1;i<=n;i++) allow[a[i]]=1 }
         NF!=2 || length($1)!=64 || $1~/[^a-f0-9]/ || !($2 in allow) || seen[$2]++ { bad=1 }
@@ -80,6 +86,7 @@ commit_group() {
             : > "$save/$f.absent" || return 1
         fi
     done
+    if [ "$group" = snapshot ]; then begin_snapshot || return 1; fi
     log "$group 备份 $save"
     for f in $changed; do
         chmod 644 "$stage/$f" || return 1
@@ -103,7 +110,7 @@ srs_group() (
         expected=$(awk -v file="$f" '$2==file {print $1}' "$work/list")
         [ -n "$expected" ] || exit 1
         if [ -f "$dest/$f" ] && [ "$(digest "$dest/$f")" = "$expected" ]; then
-            log "$f 已是最新"
+            log "$f 与目标一致"
             cp -p "$dest/$f" "$stage/$f" || exit 1
         else
             download "$f" "$expected" || exit 1

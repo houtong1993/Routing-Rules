@@ -1,15 +1,25 @@
 #!/bin/sh
 umask 077
 BASE=$(CDPATH='' cd "$(dirname "$0")" && pwd) || exit 1
-for part in config common update_ad update_route update_geo; do . "$BASE/$part.sh" || exit 1; done
+for part in config common history update_ad update_route update_geo; do . "$BASE/$part.sh" || exit 1; done
 
 run_group() {
+    case "$1:$al:$rl" in
+        ad:1:*|route:*:1) log "$1 已锁定，跳过"; return 0 ;;
+    esac
     "update_$1"
     case $? in
         0) log "$1 无变化" ;;
         10) restart=yes; log "$1 已更新" ;;
-        *) failed=1; log "$1 失败，请检查上方信息和备份" ;;
+        *) failed=1; log "$1 失败，请检查上方信息和备份"; return 1 ;;
     esac
+    checked=$(TZ=CST-8 date +%F)
+    case "$1" in
+        ad) av="已同步@$checked" ;;
+        route) rv="已同步@$checked" ;;
+        *) return 0 ;;
+    esac
+    write_state || { failed=1; log "同步状态保存失败"; }
 }
 execute() (
     exec 8>"$LOCK" || exit 1
@@ -19,11 +29,23 @@ execute() (
     work=$(mktemp -d "${TMPDIR:-/tmp}/srs-run.XXXXXX") || exit 1
     trap 'rm -rf "$work"' EXIT
     trap 'exit 130' HUP INT TERM
+    state_init || { log "锁定状态损坏"; exit 1; }
+    if [ -f "$journal" ]; then
+        recover_snapshot || { log "恢复失败，请检查 $BACKUP"; exit 1; }
+        log "已恢复上次操作，请重新选择"
+        exit 1
+    fi
+    scope "$1"
+    case "${2:-}" in
+        lock) change_lock "$1" "$3" && show_state "$1"; exit $? ;;
+        rollback) rollback "$1" "$3" "$4"; exit $? ;;
+    esac
     trusted=no; failed=0; restart=no
     log "开始操作 $1"
     case "$1" in
         1|2|4|5)
-            if manifest; then trusted=yes; else log "官方清单不可用或格式不正确，保留现有 SRS"; fi ;;
+            if [ "$flags" = 1 ] || [ "$flags" = 11 ]; then log "所选 SRS 已锁定"
+            elif manifest; then trusted=yes; else log "官方清单不可用或格式不正确，保留现有 SRS"; fi ;;
     esac
     case "$1" in 1|4|5) run_group ad ;; esac
     case "$1" in 2|4|5) run_group route ;; esac
@@ -34,7 +56,7 @@ execute() (
         if "$SERVICE" restart 8>&-; then log "PassWall2 重启命令成功"
         else log "PassWall2 重启失败，检查服务日志和 $BACKUP"; failed=1; fi
     elif [ "$failed" = 1 ]; then log "未替换规则，跳过重启"
-    else log "规则已是最新，无需重启"; fi
+    else log "无需重启"; fi
     if [ "$failed" = 1 ]; then log "部分或全部操作失败"; else log "操作完成"; fi
     exit "$failed"
 )
@@ -82,13 +104,15 @@ divider() {
 while :; do
     printf '\n  %siStoreOS  /  SRS 与 Geo 规则管理%s\n  %s\n' "$accent" "$reset" "$device"
     divider
-    printf '  单项更新\n'
+    state_init || { log "无法读取锁定状态"; exit 1; }
+    show_state 4
+    printf '  单项管理\n'
     menu_line 96 1 '广告 SRS               2 个文件' 81
     printf '\n'
     menu_line 92 2 '分流 SRS               5 个文件' 84
     printf '\n'
     menu_line 93 3 'GEO' 221
-    printf '\n  批量更新\n'
+    printf '\n  批量管理\n'
     menu_line 95 4 '全部 SRS               7 个文件' 213
     printf '\n'
     menu_line 94 5 '全部 SRS + GEO' 111
@@ -100,7 +124,9 @@ while :; do
     IFS= read -r choice || exit 0
     case "$choice" in
         0) exit 0 ;;
-        [1-6])
+        1|2|4)
+            submenu "$choice" || printf '  操作未完成，请检查上方提示。\n' ;;
+        3|5|6)
             if execute "$choice"; then
                 printf '\n  %s操作完成%s\n' "$good" "$reset"
             else

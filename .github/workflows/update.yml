@@ -36,28 +36,35 @@ jobs:
         shell: bash
         run: |
           status=0
+          ad=failed
+          route=skip
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           export LC_ALL=C
           if [[ "$BUILD_ROUTING" == "true" ]]; then
-            python scripts/build.py || status=$?
-            git add -- 'services/*/*.yaml' 'groups/*/*.yaml'
-            if bash scripts/domains.sh; then
+            route=failed
+            if python scripts/build.py && bash scripts/domains.sh; then
+              git add -- 'services/*/*.yaml' 'groups/*/*.yaml'
+              route=ok
               git add -- srs/{China,OpenAI,Global,Global_HK,Global_NoHK}_domains.srs
             else
               status=1
             fi
           fi
           if DOWNLOAD_MAX_TIME=45 bash scripts/ads.sh; then
+            ad=ok
             git add -- srs/Ad_{domains,ips}.srs
           else
             echo "::error::Ad build incomplete. Keeping previous Ad files."
             status=1
           fi
+          if [[ "$ad" = ok ]] && git diff --cached --quiet -- 'srs/Ad_*'; then ad=same; fi
+          if [[ "$route" = ok ]] && git diff --cached --quiet -- srs/{China,Global,Global_HK,Global_NoHK,OpenAI}_domains.srs; then route=same; fi
           python scripts/manifest.py
           git add -- srs/SHA256SUMS
           if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Update rule sets'
             git push
           fi
+          python scripts/history.py "$ad" "$route"
           exit "$status"
