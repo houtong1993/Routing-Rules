@@ -124,34 +124,38 @@ choose_day() (
     read -r answer || exit 0
     case "$answer" in y|Y) execute "$1" rollback "${row% *}" "${row#* }" ;; esac
 )
-submenu() (
+history_menu() (
     state_init || exit 1
-    scope "$1"
+    printf '\n  %s / 历史回滚与解锁\n' "$device"
     divider
-    show_state "$1"
-    default=1
-    case "$flags" in
-        1|11) default=0; action=解锁; menu_line 90 1 '更新到最新版（已锁定）' 249 ;;
-        *) action=锁定; menu_line 92 1 '更新到最新版（跳过已锁定组）' 84 ;;
-    esac
-    menu_line 96 2 '回滚历史版本并锁定' 81
-    case "$flags" in
-        01) menu_line 93 3 '锁定广告' 221; menu_line 93 4 '解锁分流' 221 ;;
-        10) menu_line 93 3 '锁定分流' 221; menu_line 93 4 '解锁广告' 221 ;;
-        *) menu_line 93 3 "${action}当前版本" 221 ;;
-    esac
+    show_state 4
+    printf '\n  回滚并锁定\n'
+    menu_line 96 1 '回滚广告 SRS' 81
+    menu_line 92 2 '回滚分流 SRS' 84
+    menu_line 95 3 '回滚全部 SRS' 213
+    printf '\n  解除锁定（保留现有文件）\n'
+    menu_line 96 4 '解锁广告 SRS' 81
+    menu_line 92 5 '解锁分流 SRS' 84
+    menu_line 95 6 '解锁全部 SRS' 213
+    printf '\n  锁定当前版本\n'
+    menu_line 96 7 '锁定广告 SRS' 81
+    menu_line 92 8 '锁定分流 SRS' 84
+    menu_line 95 9 '锁定全部 SRS' 213
+    divider
     menu_line 90 0 返回 249
-    printf '  请选择（默认 %s）> ' "$default"
+    printf '  请选择 [0-9]，回车返回 > '
     read -r pick || exit 0
-    case "${pick:-$default}" in
-        0) exit 0 ;;
-        1) execute "$1" ;;
-        2) choose_day "$1" ;;
-        3) case "$flags" in
-             01) execute 1 lock 1 ;; 10) execute 2 lock 1 ;;
-             1|11) execute "$1" lock 0 ;; *) execute "$1" lock 1 ;;
-           esac ;;
-        4) case "$flags" in 01) execute 2 lock 0 ;; 10) execute 1 lock 0 ;; *) exit 1 ;; esac ;;
-        *) exit 1 ;;
+    case "$pick" in
+        0|'') exit 0 ;;
+        1|4|7) target=1 ;;
+        2|5|8) target=2 ;;
+        3|6|9) target=4 ;;
+        *) printf '  请输入 0 至 9\n'; exit 1 ;;
+    esac
+    scope "$target"
+    case "$pick" in
+        [1-3]) choose_day "$target" ;;
+        [4-6]) execute "$target" lock 0 ;;
+        [7-9]) execute "$target" lock 1 ;;
     esac
 )

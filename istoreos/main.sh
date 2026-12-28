@@ -106,32 +106,34 @@ while :; do
     divider
     state_init || { log "无法读取锁定状态"; exit 1; }
     show_state 4
-    printf '  单项管理\n'
+    printf '  单项更新\n'
     menu_line 96 1 '广告 SRS               2 个文件' 81
     printf '\n'
     menu_line 92 2 '分流 SRS               5 个文件' 84
     printf '\n'
     menu_line 93 3 'GEO' 221
-    printf '\n  批量管理\n'
+    printf '\n  批量更新\n'
     menu_line 95 4 '全部 SRS               7 个文件' 213
     printf '\n'
     menu_line 94 5 '全部 SRS + GEO' 111
     printf '\n  服务管理\n'
     menu_line 33 6 '重启 PassWall2' 215
+    printf '\n  历史版本\n'
+    menu_line 96 7 '历史回滚与解锁' 81
     divider
     menu_line 90 0 '返回' 249
-    printf '\n  请选择 [0-6] > '
+    printf '\n  请选择 [0-7] > '
     IFS= read -r choice || exit 0
     case "$choice" in
         0) exit 0 ;;
-        1|2|4)
-            submenu "$choice" || printf '  操作未完成，请检查上方提示。\n' ;;
-        3|5|6)
+        7)
+            history_menu || printf '  操作未完成，请检查上方提示。\n' ;;
+        [1-6])
             if execute "$choice"; then
                 printf '\n  %s操作完成%s\n' "$good" "$reset"
             else
                 printf '\n  %s操作未完成，请核对上方提示。%s\n' "$bad" "$reset"
             fi ;;
-        *) printf '  %s请输入 0 至 6%s\n' "$warn" "$reset" ;;
+        *) printf '  %s请输入 0 至 7%s\n' "$warn" "$reset" ;;
     esac
 done

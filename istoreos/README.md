@@ -7,7 +7,7 @@ set -e
 d=$(mktemp -d /tmp/srs-install.XXXXXX)
 cd "$d"
 curl -q -fsS --max-time 60 https://raw.githubusercontent.com/houtong1993/Routing-Rules/main/istoreos/manager.tar -o manager.tar
-echo '3103499f02ae51e6435010e99078f0c35e871e8812730dd163497f73cbc06330  manager.tar' | sha256sum -c -
+echo 'c31b76469570b5541de926db4f334a45d3ea8361d9575edb38786e6adfd54583  manager.tar' | sha256sum -c -
 tar -xf manager.tar install.sh
 sh install.sh < manager.tar
 ```
@@ -18,7 +18,7 @@ sh install.sh < manager.tar
 
 ## 历史回滚与锁定
 
-选择 1 广告、2 分流或 4 全部 SRS 后进入子菜单。按 1 更新未锁定组，按 2 选择历史日期，核对设备后输入 y 确认。按 3 锁定当前文件或解除锁定。两组状态不同的时候，按屏幕提示分别使用 3 和 4。全部已锁定时回车返回，其他情况回车更新。主菜单 5 直接更新未锁定组和 GEO。
+主菜单 1、2、4 直接更新广告、分流或全部 SRS，5 同时更新 GEO。更新自动跳过已锁定组。选择 7「历史回滚与解锁」后，1–3 回滚、4–6 解锁、7–9 锁定当前版本，每组三项依次对应广告、分流、全部。回滚时选择日期，核对设备后输入 y 确认。
 
 回滚成功即锁定。解锁只移除锁定，下次更新才同步最新规则。已同步日期表示本机核对最新版的时间，回滚日期表示所选快照。锁定保存在 /root/srs-manager-backup/state，升级或历史过期不会解除。仅本管理程序遵守锁定，其他直接写文件的程序不受控制。
 
