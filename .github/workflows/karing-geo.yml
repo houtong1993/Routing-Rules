@@ -1,0 +1,39 @@
+name: Karing Geo
+on:
+  schedule:
+    - cron: '37 22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/karing_geo.py', '.github/workflows/karing-geo.yml']
+permissions:
+  contents: write
+concurrency:
+  group: update-rules
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install verified sing-box
+        run: |
+          cd "$RUNNER_TEMP"
+          pkg=sing-box-1.14.9-linux-amd64
+          curl -fsSL --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/$pkg.tar.gz" -o compiler.tar.gz
+          echo '24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33  compiler.tar.gz' | sha256sum -c -
+          tar -xzf compiler.tar.gz "$pkg/sing-box"
+          echo "SINGBOX=$RUNNER_TEMP/$pkg/sing-box" >> "$GITHUB_ENV"
+      - name: Verify and publish complete batch
+        run: |
+          python3 scripts/karing_geo.py
+          git add -- karing/geo
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh verified Karing Geo sets'
+            git push origin HEAD:main
+          fi
